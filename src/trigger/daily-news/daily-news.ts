@@ -324,32 +324,30 @@ export const dailyNewsBrief = schedules.task({
 
     const [politics, business, economics, companies, global] = await Promise.all([
       searchPerplexity(
-        `What are the top US political news stories from the past 24 hours? ` +
-          `Provide key facts and present perspectives from both the conservative (Republican) ` +
-          `and liberal (Democratic) viewpoints. Label each perspective clearly. Be specific and balanced. Today: ${today}`,
+        `Give me the 3 most important US political news stories from the past 24 hours. ` +
+          `For each story, write 1-2 sentences max. Present both the conservative (Republican) and liberal (Democratic) ` +
+          `perspective in a single brief note where relevant. Be direct and factual. Today: ${today}`,
         perplexityKey
       ),
       searchPerplexity(
-        `What are the biggest business news stories from the past 24 hours? ` +
-          `Focus on major corporate announcements, earnings reports, mergers, acquisitions, ` +
-          `and leadership changes at major companies. Include specific numbers where available. Today: ${today}`,
+        `Give me the 3 biggest business news stories from the past 24 hours. ` +
+          `For each story, write 1-2 sentences max. Include key numbers (stock moves, deal size, etc.). Today: ${today}`,
         perplexityKey
       ),
       searchPerplexity(
-        `What are the most important economics and finance news from the past 24 hours? ` +
-          `Cover US stock markets (key index moves), interest rates, Fed actions or statements, ` +
-          `inflation data, jobs data, and major economic indicators. Today: ${today}`,
+        `Give me the 3 most important economics and finance news from the past 24 hours. ` +
+          `For each story, write 1-2 sentences max. Cover markets, Fed, inflation, or jobs data. Today: ${today}`,
         perplexityKey
       ),
       searchPerplexity(
-        `Which companies and industries are showing the strongest growth, momentum, or disruption today? ` +
-          `Cover fastest-growing public companies, hot sectors (AI, biotech, energy, etc.), ` +
-          `major IPOs, and emerging industry trends. Today: ${today}`,
+        `Give me the 3 most notable company or industry stories from the past 24 hours — ` +
+          `focus on fast-growing companies, hot sectors (AI, biotech, energy), or major disruptions. ` +
+          `For each story, write 1-2 sentences max. Today: ${today}`,
         perplexityKey
       ),
       searchPerplexity(
-        `What are the most significant global news stories outside the US from the past 24 hours? ` +
-          `Cover international politics, armed conflicts, major trade developments, and geopolitical shifts. Today: ${today}`,
+        `Give me the 3 most significant global news stories outside the US from the past 24 hours. ` +
+          `For each story, write 1-2 sentences max. Cover geopolitics, conflicts, or major trade developments. Today: ${today}`,
         perplexityKey
       ),
     ]);
