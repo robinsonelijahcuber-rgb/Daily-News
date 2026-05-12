@@ -1,0 +1,17 @@
+{
+  "name": "daily-news",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx trigger.dev@4.4.0 dev",
+    "deploy": "npx trigger.dev@4.4.0 deploy"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "4.4.0",
+    "googleapis": "^144.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
