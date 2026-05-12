@@ -1,5 +1,4 @@
 import { schedules } from "@trigger.dev/sdk";
-import { google } from "googleapis";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -50,6 +49,7 @@ async function searchPerplexity(query: string, apiKey: string): Promise<NewsResu
 }
 
 // ─── Gmail sender ─────────────────────────────────────────────────────────────
+// Uses direct REST calls instead of the googleapis package (too heavy for sandbox memory)
 
 async function sendGmail(opts: {
   to: string;
@@ -59,10 +59,24 @@ async function sendGmail(opts: {
   clientSecret: string;
   refreshToken: string;
 }): Promise<void> {
-  const auth = new google.auth.OAuth2(opts.clientId, opts.clientSecret);
-  auth.setCredentials({ refresh_token: opts.refreshToken });
+  // Exchange refresh token for a short-lived access token
+  const tokenResp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: opts.clientId,
+      client_secret: opts.clientSecret,
+      refresh_token: opts.refreshToken,
+      grant_type: "refresh_token",
+    }),
+  });
 
-  const gmail = google.gmail({ version: "v1", auth });
+  if (!tokenResp.ok) {
+    const text = await tokenResp.text();
+    throw new Error(`Gmail token refresh failed ${tokenResp.status}: ${text}`);
+  }
+
+  const { access_token } = (await tokenResp.json()) as { access_token: string };
 
   const raw = [
     `To: ${opts.to}`,
@@ -73,10 +87,22 @@ async function sendGmail(opts: {
     opts.html,
   ].join("\r\n");
 
-  await gmail.users.messages.send({
-    userId: "me",
-    requestBody: { raw: Buffer.from(raw).toString("base64url") },
-  });
+  const sendResp = await fetch(
+    "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ raw: Buffer.from(raw).toString("base64url") }),
+    }
+  );
+
+  if (!sendResp.ok) {
+    const text = await sendResp.text();
+    throw new Error(`Gmail send failed ${sendResp.status}: ${text}`);
+  }
 }
 
 // ─── Markdown → HTML converter ───────────────────────────────────────────────
