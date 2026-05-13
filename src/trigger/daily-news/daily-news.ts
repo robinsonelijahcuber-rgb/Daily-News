@@ -293,9 +293,8 @@ function buildEmailHtml(opts: {
 
 export const dailyNewsBrief = schedules.task({
   id: "daily-news-brief",
-  // 7am MST (UTC-7) = 14:00 UTC | 8am MDT (UTC-6) = 14:00 UTC
-  // Note: update to "0 13 * * *" during daylight saving (Mar–Nov) for exactly 7am MDT
-  cron: "0 14 * * *",
+  // 7:30am MDT (UTC-6) = 13:30 UTC | 7:30am MST (UTC-7) = 14:30 UTC
+  cron: "30 13 * * *",
 
   run: async () => {
     const perplexityKey = process.env.PERPLEXITY_API_KEY;
